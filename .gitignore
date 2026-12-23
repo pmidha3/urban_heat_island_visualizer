@@ -1,0 +1,23 @@
+*.iml
+.gradle
+/local.properties
+/.idea
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+node_modules/
+dist/
+.env
+xcuserdata/
+DerivedData/
+__pycache__/
+.venv/
+.netlify/
+
+.env
+.env.*
+
+# Session logs stay on my computer
+ai-logs/

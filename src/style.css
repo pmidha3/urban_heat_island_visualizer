@@ -1,0 +1,1601 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+#map-wrapper {
+  position: relative;
+  height: 100vh;
+  width: 100%;
+}
+
+#map,
+#compare-wrapper {
+  position: absolute;
+  inset: 0;
+}
+
+#compare-wrapper[hidden] {
+  display: none;
+}
+
+/* :not([hidden]) keeps these from tying in specificity with the [hidden]
+   rule above — without it, whichever rule happened to come later in the
+   file would win even while the wrapper is supposed to be hidden. */
+#compare-wrapper.panes-2:not([hidden]) {
+  display: flex;
+}
+
+#compare-wrapper.panes-4:not([hidden]) {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+}
+
+.compare-pane {
+  position: relative;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid white;
+  box-sizing: border-box;
+}
+
+.panes-2 .compare-pane {
+  flex: 1 1 50%;
+}
+
+.compare-pane[hidden] {
+  display: none;
+}
+
+/* Bottom-left avoids each pane's own Leaflet zoom control (top-left) and
+   the global legend, which is hidden while comparing. Shows which layer
+   that pane is colored by, so it's still readable with the "Color by"
+   panel collapsed, where the dropdown list isn't visible. */
+.pane-badge {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  z-index: 500;
+  max-width: calc(100% - 16px);
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  font: 600 12px/1.3 sans-serif;
+  color: #222;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Whichever pane is bottom-right in the current layout sits in the same
+   screen corner as the "Take the tour" button — anchoring the badge to that
+   pane's own right edge doesn't help, since it's the same corner the button
+   already claims, just approached from the other direction. In 4-pane mode
+   that pane (IV) only spans the bottom half of the screen, so moving its
+   badge to the pane's own top clears the button. */
+.pane-badge.pane-badge-top-right {
+  bottom: auto;
+  left: auto;
+  top: 8px;
+  right: 8px;
+}
+
+/* A 2-pane "Right" pane spans the full screen height, so both its top
+   (crowded by the "Color by" panel) and its bottom (the tour button) are
+   contested — only the vertical middle is reliably clear. */
+.pane-badge.pane-badge-mid-right {
+  bottom: auto;
+  left: auto;
+  top: 50%;
+  right: 8px;
+  transform: translateY(-50%);
+}
+
+/* Floating UI (search, color-by, legend, tour) lives above either the
+   single map or the side-by-side compare maps, rather than belonging to
+   any one Leaflet map instance, so it stays put when switching between
+   them. pointer-events is off on the overlay itself (so map dragging
+   still works) and back on for the boxes themselves. */
+#ui-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+}
+
+#ui-overlay > div {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#ui-overlay > div > * {
+  pointer-events: auto;
+}
+
+.ui-topleft {
+  top: 10px;
+  left: 10px;
+}
+
+.ui-topright {
+  top: 10px;
+  right: 10px;
+  align-items: flex-end;
+}
+
+.ui-bottomleft {
+  bottom: 10px;
+  left: 10px;
+}
+
+.ui-bottomcenter {
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.ui-bottomright {
+  bottom: 10px;
+  right: 10px;
+}
+
+.era-dial {
+  width: 280px;
+  box-sizing: border-box;
+  padding: 8px 14px;
+}
+
+.era-dial-detail {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.era-dial-track {
+  position: relative;
+}
+
+/* The line and circles sit behind the slider. With a 20px thumb, its center
+   stops 10px in from each end, so the padding lines the 12px circles up. */
+.era-dial-stops {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px;
+  background: linear-gradient(#999, #999) center / calc(100% - 20px) 4px no-repeat;
+}
+
+.era-dial-stops span {
+  width: 12px;
+  height: 12px;
+  box-sizing: border-box;
+  border: 2px solid #777;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.era-dial input[type="range"] {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+}
+
+.era-dial input[type="range"]::-webkit-slider-thumb {
+  width: 20px;
+  height: 20px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #222;
+  appearance: none;
+}
+
+.era-dial input[type="range"]::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  box-sizing: border-box;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #222;
+}
+
+.era-dial input[type="range"]:focus-visible {
+  outline: none;
+}
+
+.era-dial input[type="range"]:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid #222;
+  outline-offset: 1px;
+}
+
+.era-dial input[type="range"]:focus-visible::-moz-range-thumb {
+  outline: 2px solid #222;
+  outline-offset: 1px;
+}
+
+/* Three equal columns, so each label sits under its circle. */
+.era-dial-labels {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.era-dial-labels button {
+  padding: 4px 2px;
+  border: none;
+  background: none;
+  font: inherit;
+  color: #555;
+  cursor: pointer;
+}
+
+.era-dial-labels button:nth-child(1) {
+  text-align: left;
+}
+
+.era-dial-labels button:nth-child(3) {
+  text-align: right;
+}
+
+.era-dial[data-era="then"] .era-dial-labels button:nth-child(1),
+.era-dial[data-era="today"] .era-dial-labels button:nth-child(2),
+.era-dial[data-era="whatif"] .era-dial-labels button:nth-child(3) {
+  font-weight: 600;
+  color: #222;
+}
+
+/* The compare panes only show today's map. */
+body.comparing .era-dial,
+body.comparing .surveyor-panel {
+  display: none;
+}
+
+/* Black and white until the dial reaches today, when color returns. */
+#map .leaflet-tile-pane {
+  transition: filter 0.6s;
+}
+
+body.then-view #map .leaflet-tile-pane {
+  filter: grayscale(1) sepia(0.25);
+}
+
+/* What if always shows heat: switching to a layer like poverty beside "add tree
+   cover" could imply that planting trees changes it. Its panel has the legend. */
+body.then-view .layer-switcher,
+body.what-if-view .layer-switcher {
+  display: none;
+}
+
+/* Above the floating UI, which is z-index 1000. */
+/* Opening screen: a Then | Now split, like two prints hung side by side.
+   Then is the 1938 map toned sepia; Now is cream newsprint with a faint map
+   of Louisville today and a drawn canopy. */
+#opening-screen {
+  --opening-paper: #f1ecdf;
+  --opening-ink: #26241f;
+  --opening-serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  position: absolute;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow-y: auto;
+  background: var(--opening-paper);
+  color: var(--opening-ink);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* A dark plaque on the seam, so the title reads over both halves. */
+.opening-title {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  z-index: 3;
+  transform: translateX(-50%);
+  padding: 10px 28px 14px;
+  background: #1e1c19;
+  color: var(--opening-paper);
+  text-align: center;
+}
+
+.opening-app-name {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #bdb4a2;
+}
+
+#opening-screen h1 {
+  margin: 4px 0 0;
+  font: 500 clamp(34px, 4.4vw, 52px) / 1 var(--opening-serif);
+  white-space: nowrap;
+}
+
+.opening-half {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 100%;
+  padding: 40px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.opening-half-text {
+  position: relative;
+  z-index: 1;
+  max-width: 440px;
+}
+
+.opening-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.opening-then {
+  background: #3d3428;
+  color: #fff;
+}
+
+/* Darkens the map toward the bottom so the white text stays readable. */
+.opening-then::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(40, 30, 18, 0.88), rgba(60, 45, 25, 0.3));
+  mix-blend-mode: multiply;
+}
+
+.opening-now {
+  background:
+    repeating-linear-gradient(0deg, rgba(38, 36, 31, 0.025) 0 1px, transparent 1px 3px),
+    var(--opening-paper);
+}
+
+/* Zoomed toward downtown and the West End, where the outlines are densest. */
+.opening-today-map {
+  object-position: 22% 18%;
+  transform: scale(1.9);
+  transform-origin: 22% 18%;
+  opacity: 0.2;
+}
+
+.opening-canopy {
+  object-position: top;
+}
+
+.opening-tag {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.opening-half h2 {
+  margin: 6px 0 10px;
+  font: 500 clamp(36px, 4vw, 48px) / 1 var(--opening-serif);
+}
+
+.opening-half-body {
+  margin: 0 0 16px;
+  font-size: 15px;
+}
+
+.opening-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.opening-button {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: 600 14px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  cursor: pointer;
+}
+
+.opening-then .opening-button.solid {
+  border-color: #fff;
+  background: #fff;
+  color: var(--opening-ink);
+}
+
+.opening-now .opening-button.solid {
+  border-color: var(--opening-ink);
+  background: var(--opening-ink);
+  color: var(--opening-paper);
+}
+
+.opening-button:hover {
+  filter: brightness(0.92);
+}
+
+.opening-then .opening-button:not(.solid):hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.opening-seam {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  z-index: 2;
+  width: 3px;
+  background: var(--opening-paper);
+  transform: translateX(-50%);
+}
+
+.opening-sources-link {
+  display: block;
+  margin-top: 14px;
+  padding: 6px 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  color: #3d3a33;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.opening-sources-link:hover {
+  color: #000;
+}
+
+/* Above the opening screen, so it can open from there too. */
+#sources-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 1300;
+  overflow-y: auto;
+  padding: 24px 16px;
+  box-sizing: border-box;
+  background: #f4f0e6;
+  color: #26241f;
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.sources-inner {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.sources-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+#sources-screen h1 {
+  margin: 0;
+  font: 400 clamp(32px, 6vw, 48px) / 1.1 Georgia, "Times New Roman", serif;
+}
+
+.sources-close {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid #c9c2b0;
+  border-radius: 8px;
+  background: white;
+  font: 600 15px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #26241f;
+  cursor: pointer;
+}
+
+.sources-close:hover {
+  background: #eee9dc;
+}
+
+.sources-intro {
+  margin: 8px 0 0;
+  color: #5c574b;
+}
+
+#sources-screen h2 {
+  margin: 28px 0 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #d8d1bf;
+  font: 400 24px/1.2 Georgia, "Times New Roman", serif;
+}
+
+.source-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.source-entry {
+  display: flex;
+  gap: 12px;
+  padding: 10px 0;
+}
+
+.source-entry + .source-entry {
+  border-top: 1px solid #e6e0d0;
+}
+
+.source-thumbnail {
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border: 4px solid white;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+.source-title {
+  font-weight: 600;
+  color: #26241f;
+}
+
+a.source-title {
+  color: #2f5a2a;
+}
+
+.source-used-for,
+.source-rights {
+  margin: 2px 0 0;
+}
+
+.source-rights {
+  font-size: 14px;
+  color: #5c574b;
+}
+
+.holc-note-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.holc-note-backdrop[hidden] {
+  display: none;
+}
+
+.holc-note {
+  box-sizing: border-box;
+  max-width: 460px;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 20px 24px;
+  background: white;
+}
+
+.holc-note h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.holc-note p {
+  margin: 0 0 10px;
+}
+
+.holc-note-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.holc-note-buttons button {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid #999;
+  border-radius: 8px;
+  background: white;
+  font: inherit;
+  color: #222;
+  cursor: pointer;
+}
+
+.holc-note-buttons button:hover {
+  background: #f0f0f0;
+}
+
+.holc-note-buttons .holc-note-continue {
+  border-color: #222;
+  background: #222;
+  color: white;
+}
+
+.holc-note-buttons .holc-note-continue:hover {
+  background: #444;
+}
+
+.surveyor-panel {
+  box-sizing: border-box;
+  width: 340px;
+  max-height: calc(100vh - 130px);
+  overflow-y: auto;
+}
+
+/* The story box sits below it in the same corner; 38px covers the top and
+   bottom margins plus the gap between them. */
+body.storytelling .surveyor-panel {
+  max-height: calc(100vh - var(--story-box-height, 0px) - 38px);
+}
+
+.surveyor-panel p {
+  margin: 0;
+}
+
+/* The fold arrow only matters on a phone during the story (see below). */
+.surveyor-panel-toggle {
+  display: none;
+}
+
+.what-if-slider {
+  display: block;
+  margin: 10px 0 8px;
+  font-weight: 600;
+}
+
+.what-if-slider input {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  cursor: pointer;
+}
+
+.surveyor-panel .what-if-row {
+  margin-top: 4px;
+}
+
+.surveyor-panel .what-if-change {
+  margin-top: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #2f6b34;
+}
+
+.surveyor-panel .what-if-range-label {
+  margin-top: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #444;
+}
+
+.surveyor-panel .what-if-range-label + .what-if-change {
+  margin-top: 2px;
+}
+
+.surveyor-panel .what-if-range-label:empty,
+.surveyor-panel .what-if-change:empty,
+.surveyor-panel .what-if-pattern:empty {
+  display: none;
+}
+
+.surveyor-panel .what-if-pattern {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #444;
+}
+
+.surveyor-intro,
+.surveyor-place,
+.surveyor-note,
+.surveyor-next {
+  margin-top: 6px !important;
+}
+
+.surveyor-note,
+.surveyor-credit {
+  font-size: 12px;
+  color: #555;
+}
+
+.what-if-legend {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #444;
+}
+
+.what-if-research {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid #ddd;
+  font-size: 12px;
+  color: #444;
+}
+
+.what-if-research strong {
+  font-size: 13px;
+  color: #222;
+}
+
+.what-if-research ul {
+  margin: 4px 0 0;
+  padding-left: 16px;
+}
+
+.what-if-research li {
+  margin-top: 4px;
+}
+
+.surveyor-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 8px;
+}
+
+.surveyor-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  border: 1px solid #555;
+  vertical-align: -1px;
+}
+
+.surveyor-field-label {
+  margin-top: 10px !important;
+  font-size: 12px;
+  font-weight: 600;
+  color: #555;
+}
+
+/* Typewriter text, like the original forms, sets their words apart from ours. */
+.surveyor-field-text {
+  font-family: "Courier New", Courier, monospace;
+}
+
+.surveyor-next {
+  margin-top: 12px !important;
+  font-weight: 600;
+}
+
+.surveyor-credit {
+  margin-top: 6px !important;
+}
+
+.info-box {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(6px);
+  padding: 10px 14px;
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #222;
+}
+
+.layer-switcher label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.collapse-toggle {
+  border: none;
+  background: none;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  color: #555;
+  padding: 2px 4px;
+}
+
+.collapse-toggle:hover {
+  color: #222;
+}
+
+#layer-switcher-body {
+  margin-top: 8px;
+}
+
+.compact-legend {
+  margin-top: 6px;
+}
+
+.compact-legend-strip {
+  display: flex;
+  height: 10px;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.compact-legend-strip span {
+  flex: 1;
+}
+
+.compact-legend-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2px;
+  font-size: 11px;
+  color: #666;
+}
+
+.compare-pane-block {
+  margin-bottom: 8px;
+}
+
+#layer-description,
+.layer-hint {
+  max-width: 260px;
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: #555;
+}
+
+.mode-toggle {
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #ddd;
+}
+
+.mode-toggle label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 12px;
+  cursor: pointer;
+}
+
+#compare-layer-controls label {
+  display: block;
+  margin-top: 4px;
+}
+
+#compare-layer-controls select {
+  margin-top: 2px;
+  font-size: 13px;
+}
+
+.pane-count-toggle {
+  margin-bottom: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #ddd;
+}
+
+#compare-layer-controls .pane-count-toggle label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 12px;
+  cursor: pointer;
+}
+
+.header-box {
+  max-width: 400px;
+  padding: 8px 10px;
+}
+
+.header-box h1 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.header-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.header-mark {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+}
+
+.header-row h1 {
+  flex: 1;
+  white-space: nowrap;
+}
+
+.home-button,
+.sources-button,
+.header-city-select,
+.search-toggle {
+  height: 30px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #f6f6f4;
+  color: #222;
+  cursor: pointer;
+}
+
+.home-button,
+.sources-button {
+  flex-shrink: 0;
+  padding: 0 8px;
+  font: inherit;
+  font-size: 13px;
+}
+
+.home-button:hover,
+.sources-button:hover {
+  background: #eee;
+}
+
+.header-city-select {
+  min-width: 0;
+  padding: 0 6px;
+  font: inherit;
+  font-size: 13px;
+}
+
+.search-toggle {
+  min-width: 32px;
+  font-size: 14px;
+}
+
+.header-city-select:hover,
+.search-toggle:hover,
+.header-box.search-open .search-toggle {
+  background: #ecece8;
+}
+
+/* The search form waits behind 🔍 so the header stays one slim row. */
+.header-box form {
+  display: none;
+}
+
+.header-box.search-open form {
+  display: block;
+  margin-top: 8px;
+}
+
+#search-status:empty {
+  display: none;
+}
+
+/* The description introduces the app on the national view; viewing a
+   city, the Color by panel explains what's on the map instead. */
+.header-box .tagline {
+  display: none;
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #555;
+}
+
+body.national .header-box .tagline {
+  display: block;
+}
+
+/* Leaflet's +/- buttons sit in the same corner as the header, so they start
+   just below it. The header's height varies with the description, search form,
+   and search messages, so main.ts keeps --header-bottom up to date. */
+.leaflet-top.leaflet-left {
+  top: var(--header-bottom, 52px);
+}
+
+.search-box input[type="text"] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px 8px;
+  font: inherit;
+  font-size: 14px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+
+#search-status {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: #555;
+  min-height: 1em;
+}
+
+.search-status-action {
+  margin-top: 4px;
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 13px;
+  border: 1px solid #1a1a1a;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.tour-box {
+  max-width: 280px;
+}
+
+.tour-box button {
+  padding: 6px 12px;
+  font: inherit;
+  font-size: 14px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #f6f6f4;
+  cursor: pointer;
+}
+
+.tour-box button:hover {
+  background: #ecece8;
+}
+
+.tour-caption {
+  margin: 0 0 10px;
+}
+
+.tour-progress {
+  margin: 0 0 4px;
+  font-size: 12px;
+  color: #666;
+}
+
+.tour-controls {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.story-box {
+  max-width: 340px;
+}
+
+.story-image {
+  margin: 0 0 12px;
+}
+
+/* Hung like a museum print: a thin dark frame around a cream mat. The image
+   is a strip, enough to show it's the real thing without crowding the
+   caption; the full image opens on click. */
+.story-image-frame {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px;
+  background: #f4efe4;
+  border: 3px solid #2b2620;
+  box-shadow:
+    inset 0 0 0 1px #d9cfbc,
+    0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.story-image img {
+  display: block;
+  width: 100%;
+  height: 130px;
+  object-fit: cover;
+  border: 1px solid #b8ad98;
+  cursor: zoom-in;
+}
+
+/* The archival image viewer: the image large on a dark wall, with its
+   placard underneath. It covers the map and the story, which stay as they
+   were underneath, so closing it returns the visitor to the same stop. */
+.image-viewer {
+  position: absolute;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 56px 16px 16px;
+  box-sizing: border-box;
+  background: rgba(20, 18, 15, 0.97);
+}
+
+.image-viewer-img {
+  min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  padding: 10px;
+  background: #f4efe4;
+  border: 3px solid #2b2620;
+}
+
+.image-viewer.loading .image-viewer-img {
+  cursor: progress;
+}
+
+.image-viewer-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.4);
+  color: white;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.image-viewer-close:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.image-viewer-placard {
+  flex-shrink: 0;
+  max-width: 640px;
+  padding-left: 10px;
+  border-left: 2px solid #f4efe4;
+  font-family: Georgia, "Times New Roman", serif;
+  color: #f4efe4;
+}
+
+.image-viewer-placard p {
+  margin: 0;
+}
+
+.image-viewer-title {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.image-viewer-when {
+  font-size: 13px;
+  font-style: italic;
+}
+
+.image-viewer-credit {
+  margin: 2px 0 4px;
+  font-family: system-ui, sans-serif;
+  font-size: 11px;
+  color: #cfc8b8;
+}
+
+.image-viewer-placard a {
+  font-family: system-ui, sans-serif;
+  font-size: 12px;
+  color: #f4efe4;
+}
+
+/* Two images hung side by side, so a stop can compare them. */
+.story-gallery-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.story-gallery-pair .story-image-frame {
+  padding: 5px;
+}
+
+.story-gallery-pair .story-image img {
+  height: 100px;
+}
+
+/* The placard beside a gallery piece: title, when and where, credit. */
+.story-placard {
+  margin-top: 8px;
+  padding-left: 8px;
+  border-left: 2px solid #2b2620;
+  font-family: Georgia, "Times New Roman", serif;
+  color: #333;
+}
+
+.story-placard p {
+  margin: 0;
+}
+
+.story-placard-title {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.story-placard-when {
+  font-size: 12px;
+  font-style: italic;
+}
+
+.story-placard-credit {
+  margin-top: 2px;
+  font-family: system-ui, sans-serif;
+  font-size: 10px;
+  color: #666;
+}
+
+.story-sources {
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: #555;
+}
+
+.story-steps {
+  display: flex;
+  gap: 8px;
+}
+
+/* National view: the city-only controls step aside, and the national
+   legend (hidden while viewing a city) takes over the bottom-left. */
+body.national .layer-switcher,
+body.national .header-box form,
+body.national #search-status,
+body.national .search-toggle {
+  display: none;
+}
+
+body:not(.national) .national-legend {
+  display: none;
+}
+
+.national-legend {
+  max-width: 300px;
+}
+
+.national-explanation {
+  margin: 4px 0 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #555;
+}
+
+.national-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+
+.national-swatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.national-swatch-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  flex-shrink: 0;
+}
+
+.national-ranking {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid #ddd;
+}
+
+.national-ranking button {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding: 3px 4px;
+  border: none;
+  background: none;
+  font: 13px/1.4 sans-serif;
+  color: #222;
+  text-align: left;
+  cursor: pointer;
+}
+
+.national-ranking button:hover {
+  background: #f0f0f0;
+}
+
+.national-gap-value {
+  font-variant-numeric: tabular-nums;
+  color: #555;
+}
+
+.national-popup-fact {
+  margin: 6px 0;
+}
+
+.national-legend-title {
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.national-explore {
+  padding: 6px 10px;
+  font-size: 14px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: #f7f7f7;
+  cursor: pointer;
+}
+
+/* Phone layout — keep the breakpoint in sync with NARROW_SCREEN_QUERY in
+   main.ts. The top-left and top-right boxes would collide at this width, so
+   they stack in one full-width column instead of sitting in two corners. */
+@media (max-width: 600px) {
+  #ui-overlay {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+    box-sizing: border-box;
+  }
+
+  #ui-overlay > .ui-topleft,
+  #ui-overlay > .ui-topright {
+    position: static;
+    align-items: stretch;
+  }
+
+  .header-box {
+    max-width: none;
+  }
+
+  /* A phone has no room for the description even on the national view. */
+  body.national .header-box .tagline {
+    display: none;
+  }
+
+  /* 16px keeps iOS Safari from zooming the page in when these get focus;
+     36px tall is easier to hit with a thumb. */
+  .header-city-select,
+  .search-box input[type="text"] {
+    font-size: 16px;
+  }
+
+  .home-button,
+  .header-city-select,
+  .search-toggle {
+    height: 36px;
+  }
+
+  /* Gives the city menu room to show full names. The logo stays, and the
+     opening screen shows the name. Hidden visually, so screen readers keep it. */
+  .header-row h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .header-city-select {
+    flex: 1;
+  }
+
+  .search-toggle {
+    min-width: 40px;
+    font-size: 18px;
+  }
+
+  /* Never let the open panel swallow the screen; it scrolls instead. */
+  .layer-switcher {
+    max-height: 45vh;
+    overflow-y: auto;
+  }
+
+  .surveyor-panel {
+    width: auto;
+    max-height: 45vh;
+  }
+
+  /* Bottom left clears the city tour button in the opposite corner. */
+  .ui-bottomcenter {
+    left: 10px;
+    transform: none;
+  }
+
+  .era-dial {
+    width: 230px;
+  }
+
+  /* The halves stack, title first, and the page scrolls. */
+  #opening-screen {
+    grid-template-columns: minmax(0, 1fr);
+    /* Title, Then, then Now stretching to the bottom of the screen. */
+    grid-template-rows: auto auto 1fr;
+  }
+
+  .opening-title {
+    position: static;
+    transform: none;
+  }
+
+  #opening-screen h1 {
+    font-size: 34px;
+  }
+
+  .opening-half {
+    min-height: 340px;
+    padding: 28px 20px;
+  }
+
+  .opening-seam {
+    display: none;
+  }
+
+  /* Faded so the drawing never fights the text on a narrow screen. */
+  .opening-today-map {
+    opacity: 0.15;
+  }
+
+  .opening-canopy {
+    opacity: 0.35;
+  }
+
+  /* Two side-by-side panes would each be a thin strip on a phone. */
+  #compare-wrapper.panes-2:not([hidden]) {
+    flex-direction: column;
+  }
+
+  /* The story box would cover the bottom pane's label; starting a story
+     leaves compare mode anyway. */
+  body.comparing .tour-box {
+    display: none;
+  }
+
+  /* National legend spans the bottom; the ranked list goes two-across so
+     it doesn't cover most of the map. */
+  body.national .ui-bottomleft {
+    right: 10px;
+  }
+
+  .national-legend {
+    max-width: none;
+  }
+
+  .national-ranking {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 8px;
+  }
+
+  .national-ranking button {
+    font-size: 12px;
+  }
+
+  body.storytelling .tour-box {
+    max-width: none;
+  }
+
+  /* The story's caption spans the bottom, where the dial sits; the caption
+     names the dial's stop instead. */
+  body.storytelling .ui-bottomright {
+    left: 10px;
+  }
+
+  body.storytelling .era-dial {
+    display: none;
+  }
+
+  /* On a phone the panel starts below the header, about 70px down. */
+  body.storytelling .surveyor-panel {
+    max-height: calc(100vh - var(--story-box-height, 0px) - 90px);
+  }
+
+  /* What if opens with its slider and main results showing and the rest a
+     scroll away, so the neighborhood the slider recolors stays in view. */
+  body.storytelling.what-if-view .surveyor-panel {
+    max-height: min(264px, calc((100vh - var(--story-box-height, 0px) - 90px) * 0.6));
+  }
+
+  /* During the story the panel folds to its title bar, so the map shows;
+     tapping the bar opens it. */
+  body.storytelling .surveyor-panel-header {
+    cursor: pointer;
+  }
+
+  body.storytelling .surveyor-panel-toggle {
+    display: inline;
+    flex-shrink: 0;
+    font-size: 13px;
+    color: #1a5fb4;
+  }
+
+  body.storytelling .surveyor-panel.collapsed .surveyor-panel-body {
+    display: none;
+  }
+
+  /* A tighter caption, so the card leaves about half the screen for the map. */
+  body.storytelling .story-box {
+    padding: 8px 12px;
+    font-size: 13.5px;
+    line-height: 1.4;
+  }
+
+  .story-box .tour-progress {
+    margin: 0;
+  }
+
+  .story-box .tour-caption {
+    margin: 2px 0 8px;
+  }
+
+  /* The gallery piece shrinks to a small framed print with its placard
+     beside it; tapping it still opens the full image. */
+  .story-image {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    align-items: start;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .story-image-frame {
+    padding: 4px;
+    border-width: 2px;
+  }
+
+  .story-image img {
+    height: 62px;
+  }
+
+  .story-placard {
+    margin-top: 0;
+  }
+
+  /* A pair stays side by side, each print above its own placard. */
+  .story-gallery-pair .story-image {
+    display: block;
+  }
+
+  .story-gallery-pair .story-placard {
+    margin-top: 4px;
+  }
+
+  /* Two full placards would cover most of the map. The image viewer still
+     shows each one's date, place, and credit. */
+  .story-gallery-pair .story-placard-when,
+  .story-gallery-pair .story-placard-source {
+    display: none;
+  }
+
+  .story-placard-title {
+    font-size: 12px;
+    line-height: 1.3;
+  }
+
+  .story-placard-when {
+    font-size: 11px;
+    line-height: 1.3;
+  }
+
+  .story-placard-credit {
+    font-size: 9.5px;
+    line-height: 1.3;
+  }
+
+  .story-sources {
+    margin-bottom: 6px;
+  }
+
+  /* The +/- buttons would sit under the title box, and phones zoom by
+     pinching anyway. */
+  .leaflet-control-zoom {
+    display: none;
+  }
+}

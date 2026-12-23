@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500&display=swap"
+      rel="stylesheet"
+    />
+    <title>Tree Equity Map</title>
+  </head>
+  <body>
+    <div id="map-wrapper">
+      <div id="map"></div>
+      <div id="compare-wrapper" class="panes-2" hidden>
+        <div id="compare-pane-0" class="compare-pane"></div>
+        <div id="compare-pane-1" class="compare-pane"></div>
+        <div id="compare-pane-2" class="compare-pane" hidden></div>
+        <div id="compare-pane-3" class="compare-pane" hidden></div>
+      </div>
+      <div id="ui-overlay">
+        <div class="ui-topleft"></div>
+        <div class="ui-topright"></div>
+        <div class="ui-bottomleft"></div>
+        <div class="ui-bottomcenter"></div>
+        <div class="ui-bottomright"></div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

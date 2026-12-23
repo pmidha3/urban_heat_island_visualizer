@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="5 0 54 54">
+  <!-- Backup app icon ("leaf crown"), not used by the app: leaves turning
+       from canopy green to heat red. To switch, copy this file over
+       public/favicon.svg. -->
+  <defs><path id="leaf" d="M0 -5 C2.6 -2.4 2.6 2.4 0 5 C-2.6 2.4 -2.6 -2.4 0 -5Z"/></defs>
+  <g fill="#4a3428">
+    <path d="M29.4 52 C30.6 46 31.1 41 30.7 36 L33.3 36 C32.9 41 33.4 46 34.6 52 Z"/>
+    <g fill="none" stroke="#4a3428" stroke-linecap="round">
+      <path d="M31.2 42 C28 38 24.5 35 21 33" stroke-width="1.3"/>
+      <path d="M32.8 41 C36 37.5 39.5 34.5 43 32.5" stroke-width="1.3"/>
+      <path d="M31.4 37 C29.5 31 27.5 27 25 23" stroke-width="1"/>
+      <path d="M32.6 36.5 C34.5 31 36.5 27 39 23.5" stroke-width="1"/>
+      <path d="M32 36 C32 30 32.2 25 32 19" stroke-width="0.9"/>
+    </g>
+  </g>
+  <g transform="translate(32 25) scale(1.12) translate(-32 -25)">
+    <use href="#leaf" fill="#3a8f4e" transform="translate(16.6 31.8) rotate(240) scale(1.08)"/>
+    <use href="#leaf" fill="#1b7837" transform="translate(15.2 27.4) rotate(248) scale(1.08)"/>
+    <use href="#leaf" fill="#3a8f4e" transform="translate(15.2 22.8) rotate(265) scale(1.00)"/>
+    <use href="#leaf" fill="#1b7837" transform="translate(16.5 18.4) rotate(292) scale(1.04)"/>
+    <use href="#leaf" fill="#1b7837" transform="translate(19.1 14.5) rotate(312) scale(1.18)"/>
+    <use href="#leaf" fill="#3a8f4e" transform="translate(22.8 11.4) rotate(316) scale(1.13)"/>
+    <use href="#leaf" fill="#1b7837" transform="translate(27.2 9.5) rotate(346) scale(1.12)"/>
+    <use href="#leaf" fill="#a50f15" transform="translate(32.0 8.9) rotate(357) scale(1.12)"/>
+    <use href="#leaf" fill="#f08a5d" transform="translate(36.8 9.5) rotate(365) scale(1.02)"/>
+    <use href="#leaf" fill="#e0603f" transform="translate(41.2 11.4) rotate(381) scale(1.12)"/>
+    <use href="#leaf" fill="#a50f15" transform="translate(44.9 14.5) rotate(415) scale(1.13)"/>
+    <use href="#leaf" fill="#e0603f" transform="translate(47.5 18.4) rotate(430) scale(1.02)"/>
+    <use href="#leaf" fill="#a50f15" transform="translate(48.8 22.8) rotate(449) scale(1.13)"/>
+    <use href="#leaf" fill="#f08a5d" transform="translate(48.8 27.4) rotate(458) scale(1.16)"/>
+    <use href="#leaf" fill="#f08a5d" transform="translate(47.4 31.8) rotate(474) scale(1.07)"/>
+    <use href="#leaf" fill="#3a8f4e" transform="translate(22.0 29.4) rotate(237) scale(1.04)"/>
+    <use href="#leaf" fill="#5aae61" transform="translate(21.0 24.9) rotate(263) scale(1.01)"/>
+    <use href="#leaf" fill="#7fbf7b" transform="translate(22.1 20.4) rotate(307) scale(0.96)"/>
+    <use href="#leaf" fill="#1b7837" transform="translate(25.2 16.8) rotate(336) scale(1.01)"/>
+    <use href="#leaf" fill="#5aae61" transform="translate(29.6 14.8) rotate(337) scale(0.94)"/>
+    <use href="#leaf" fill="#a50f15" transform="translate(34.4 14.8) rotate(372) scale(1.10)"/>
+    <use href="#leaf" fill="#e0603f" transform="translate(38.8 16.8) rotate(386) scale(0.97)"/>
+    <use href="#leaf" fill="#f08a5d" transform="translate(41.9 20.4) rotate(419) scale(1.02)"/>
+    <use href="#leaf" fill="#a50f15" transform="translate(43.0 24.9) rotate(448) scale(1.09)"/>
+    <use href="#leaf" fill="#a50f15" transform="translate(42.0 29.4) rotate(474) scale(0.92)"/>
+    <use href="#leaf" fill="#7fbf7b" transform="translate(27.5 27.0) rotate(251) scale(0.88)"/>
+    <use href="#leaf" fill="#5aae61" transform="translate(27.3 23.3) rotate(288) scale(0.83)"/>
+    <use href="#leaf" fill="#3a8f4e" transform="translate(30.0 20.6) rotate(336) scale(0.94)"/>
+    <use href="#leaf" fill="#cb3a2a" transform="translate(34.0 20.6) rotate(383) scale(0.96)"/>
+    <use href="#leaf" fill="#cb3a2a" transform="translate(36.7 23.3) rotate(418) scale(0.89)"/>
+    <use href="#leaf" fill="#f08a5d" transform="translate(36.5 27.0) rotate(488) scale(0.84)"/>
+    <use href="#leaf" fill="#cb3a2a" transform="translate(32.0 25.0) rotate(-2) scale(0.86)"/>
+  </g>
+  <path d="M23 52.2 C28 51.7 36 51.7 41 52.2" stroke="#4a3428" stroke-width=".8" stroke-linecap="round" opacity=".5" fill="none"/>
+</svg>

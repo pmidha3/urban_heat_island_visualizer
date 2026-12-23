@@ -1,0 +1,4 @@
+# Netlify hosting settings: how to build the app and which folder to serve.
+[build]
+  command = "npm run build"
+  publish = "dist"

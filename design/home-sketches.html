@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home Screen Sketches</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  /* Review page only: home-screen concepts, not wired into the app. */
+  :root {
+    --page: #e9e6df;
+    --paper: #f4f0e6;
+    --ink: #26241f;
+    --muted: #6b665a;
+    --canopy: #2f7a52;
+    --canopy-light: #8fbf6a;
+    --heat: #b8322a;
+    --serif: "Cormorant Garamond", Georgia, serif;
+    --sans: Inter, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 var(--sans); }
+  .review { max-width: 1120px; margin: 0 auto; padding: 32px 16px 64px; }
+  .review > h1 { font: 600 34px/1.1 var(--serif); margin: 0 0 6px; }
+  .review > p { margin: 0 0 28px; color: var(--muted); max-width: 640px; }
+  .concept { margin: 0 0 48px; }
+  .concept-label { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; margin-bottom: 10px; }
+  .concept-label b { font: 600 24px var(--serif); }
+  .concept-label span { color: var(--muted); font-size: 14px; }
+  .frame {
+    position: relative; overflow: hidden; border-radius: 10px;
+    aspect-ratio: 16 / 10; min-height: 520px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.18);
+  }
+  .notes { font-size: 14px; color: var(--muted); margin: 10px 0 0; max-width: 760px; }
+
+  /* ---------- B. Then | Now split ---------- */
+  .split { display: grid; grid-template-columns: 1fr 1fr; }
+  .split .half { position: relative; display: flex; flex-direction: column; justify-content: flex-end; padding: 32px; overflow: hidden; }
+  .split .half > :not(.backdrop) { position: relative; z-index: 1; }
+  .split .then { color: #fff; background: #3d3428 url("/archives/louisville-1938-map.jpg") center / cover; }
+  .split .then::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(40,30,18,.85), rgba(60,45,25,.25)); mix-blend-mode: multiply; }
+  .split .tag { font: 600 12px var(--sans); letter-spacing: .25em; text-transform: uppercase; opacity: .85; }
+  .split h3 { font: 500 44px/1 var(--serif); margin: 6px 0 10px; }
+  .split p { margin: 0 0 14px; max-width: 360px; font-size: 14px; }
+  .split .backdrop { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .seam { position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; background: var(--paper); z-index: 2; transform: translateX(-50%); }
+  .seam::after { content: "⟷"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 44px; height: 44px; border-radius: 50%; background: var(--paper); color: var(--ink); display: grid; place-items: center; font-size: 20px; box-shadow: 0 4px 14px rgba(0,0,0,.3); }
+  /* A dark plaque on the seam, so the title reads over any Now side. */
+  .split-title { position: absolute; top: 24px; left: 50%; transform: translateX(-50%); z-index: 3; text-align: center; background: #1e1c19; color: var(--paper); padding: 10px 26px 12px; }
+  .split-title small { font: 600 11px var(--sans); letter-spacing: .3em; text-transform: uppercase; color: #bdb4a2; }
+  .split-title h2 { font: 500 40px/1 var(--serif); margin: 4px 0 0; white-space: nowrap; }
+  .pill { display: inline-block; border: 1.5px solid currentColor; color: inherit; background: transparent; border-radius: 999px; padding: 8px 16px; font: 600 13px var(--sans); cursor: pointer; margin: 0 6px 6px 0; }
+  .then .pill.solid { background: #fff; color: var(--ink); border-color: #fff; }
+  .now .pill.solid { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+  /* B1: a single muted color field, like a painting on the wall */
+  .now-field { color: var(--paper); background: #8a3a26; }
+  .now-field .backdrop { background:
+      radial-gradient(ellipse 80% 60% at 60% 35%, rgba(196,120,60,.55), transparent 70%),
+      linear-gradient(180deg, #9a4a2c 0%, #7c2f22 100%); }
+  .now-field .backdrop::after { content: ""; position: absolute; inset: 28px; border: 1px solid rgba(244,240,230,.25); }
+  .now-field .pill.solid { background: var(--paper); color: #7c2f22; border-color: var(--paper); }
+
+  /* B2: the ink drawing from C, canopy and heat on paper */
+  .now-drawing { color: var(--ink); background:
+      repeating-linear-gradient(0deg, rgba(38,36,31,.025) 0 1px, transparent 1px 3px),
+      #f1ecdf; }
+  /* Today's block-group outlines, faint like a map printed in a newspaper,
+     zoomed toward downtown and the West End where the outlines are densest. */
+  .now-drawing .today-map { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 22% 18%; transform: scale(1.9); transform-origin: 22% 18%; opacity: .2; }
+  /* B3: an engraved contour print, heat drawn as isotherm lines */
+  .now-contour { color: var(--ink); background: #efe9db; }
+
+  /* ---------- C. Exhibition entrance ---------- */
+  .entrance { background: var(--paper); display: grid; grid-template-columns: 1.05fr 1fr; }
+  .entrance .left { padding: 44px 40px; display: flex; flex-direction: column; }
+  .entrance small { letter-spacing: .3em; text-transform: uppercase; font-size: 11px; color: var(--muted); }
+  .entrance h2 { font: 500 64px/.95 var(--serif); margin: 10px 0 14px; }
+  .entrance h2 em { color: var(--heat); }
+  .entrance .intro { font-size: 14px; max-width: 400px; color: #4a463c; margin: 0 0 auto; }
+  .rooms { list-style: none; padding: 0; margin: 24px 0 0; border-top: 1px solid #cfc7b5; }
+  .rooms li { display: grid; grid-template-columns: 56px 1fr auto; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #cfc7b5; }
+  .rooms .num { font: 500 30px var(--serif); color: #9c8f73; }
+  .rooms b { font: 600 18px var(--serif); display: block; }
+  .rooms span { font-size: 12px; color: var(--muted); }
+  .rooms .go { font-size: 22px; }
+  .entrance .right { position: relative; background: #e3dccb; overflow: hidden; }
+  .entrance .right img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.1); opacity: .55; mix-blend-mode: multiply; }
+  .entrance .right svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .caption { position: absolute; left: 16px; bottom: 14px; font: italic 500 14px var(--serif); color: var(--ink); background: rgba(244,240,230,.85); padding: 4px 8px; }
+
+  @media (max-width: 760px) {
+    .frame { aspect-ratio: auto; min-height: 0; }
+    .split, .entrance { grid-template-columns: 1fr; }
+    .split .half { min-height: 320px; }
+    .now-drawing .backdrop, .now-contour .backdrop { opacity: .35; }
+    .seam { display: none; }
+    .split-title { position: static; transform: none; }
+    .split-title h2 { font-size: 32px; }
+    .entrance .left { padding: 28px 20px; }
+    .entrance h2 { font-size: 52px; }
+    .entrance .right { min-height: 260px; }
+  }
+</style>
+</head>
+<body>
+<main class="review">
+  <h1>Home screen sketches</h1>
+  <p>Two directions for the opening screen, B and C, with three versions of B's Now side to choose from. They're sketches to react to, not working screens. The buttons don't do anything, and the shapes and colors are decoration, not data.</p>
+
+  <!-- The canopy-and-heat drawing, shared by B2 and C. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <g id="canopy-drawing">
+        <g fill="#2f7a52" opacity=".82">
+          <circle cx="300" cy="80" r="70"/><circle cx="360" cy="150" r="60"/><circle cx="250" cy="150" r="55"/>
+          <circle cx="330" cy="230" r="48"/><circle cx="380" cy="300" r="40"/>
+        </g>
+        <g fill="#8fbf6a" opacity=".7">
+          <circle cx="270" cy="60" r="34"/><circle cx="350" cy="110" r="30"/><circle cx="300" cy="190" r="28"/>
+        </g>
+        <g fill="#d9522f" opacity=".55">
+          <circle cx="80" cy="360" r="60"/><circle cx="140" cy="430" r="70"/><circle cx="40" cy="460" r="45"/>
+        </g>
+      </g>
+    </defs>
+  </svg>
+
+  <section class="concept">
+    <div class="concept-label"><b>B1. Then | Now: color field</b><span>Today as one muted, warm painting instead of a gradient</span></div>
+    <div class="frame split">
+      <div class="split-title"><small>Tree Equity Map</small><h2>Then. Now. What if.</h2></div>
+      <div class="half then">
+        <div class="tag">Then · 1930s</div>
+        <h3>The lines they drew</h3>
+        <p>Federal surveyors graded neighborhoods by mortgage risk, often because of who lived there.</p>
+        <div><button class="pill solid">Start in Baltimore</button><button class="pill">Start in Louisville</button></div>
+      </div>
+      <div class="seam" aria-hidden="true"></div>
+      <div class="half now now-field">
+        <div class="backdrop" aria-hidden="true"></div>
+        <div class="tag">Now · today</div>
+        <h3>The heat that stayed</h3>
+        <p>The places marked "Hazardous" have hotter surfaces on average, in all nine cities here with these maps.</p>
+        <div><button class="pill solid">Explore 11 cities</button></div>
+      </div>
+    </div>
+    <p class="notes">One deep brick red, like a color-field painting, with a faint inner border like a canvas edge. It still says "heat" without looking like a weather map.</p>
+  </section>
+
+  <section class="concept">
+    <div class="concept-label"><b>B2. Then | Now: ink drawing</b><span>Today drawn in the same hand as C</span></div>
+    <div class="frame split">
+      <div class="split-title"><small>Tree Equity Map</small><h2>Then. Now. What if.</h2></div>
+      <div class="half then">
+        <div class="tag">Then · 1930s</div>
+        <h3>The lines they drew</h3>
+        <p>Federal surveyors graded neighborhoods by mortgage risk, often because of who lived there.</p>
+        <div><button class="pill solid">Start in Baltimore</button><button class="pill">Start in Louisville</button></div>
+      </div>
+      <div class="seam" aria-hidden="true"></div>
+      <div class="half now now-drawing">
+        <img class="backdrop today-map" src="/art/louisville-today.svg" alt="">
+        <svg class="backdrop" viewBox="0 0 400 500" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><use href="#canopy-drawing"/></svg>
+        <div class="tag">Now · today</div>
+        <h3>The heat that stayed</h3>
+        <p>The places marked "Hazardous" have hotter surfaces on average, in all nine cities here with these maps.</p>
+        <div><button class="pill solid">Explore 11 cities</button></div>
+      </div>
+    </div>
+    <p class="notes">Cream newsprint with a faint map of Louisville's neighborhoods today (real census block-group outlines from the app's data) under the drawn canopy and heat, so the two sides read as the 1938 map next to today's.</p>
+  </section>
+
+  <section class="concept">
+    <div class="concept-label"><b>B3. Then | Now: contour print</b><span>Heat drawn as fine contour lines, like an engraving</span></div>
+    <div class="frame split">
+      <div class="split-title"><small>Tree Equity Map</small><h2>Then. Now. What if.</h2></div>
+      <div class="half then">
+        <div class="tag">Then · 1930s</div>
+        <h3>The lines they drew</h3>
+        <p>Federal surveyors graded neighborhoods by mortgage risk, often because of who lived there.</p>
+        <div><button class="pill solid">Start in Baltimore</button><button class="pill">Start in Louisville</button></div>
+      </div>
+      <div class="seam" aria-hidden="true"></div>
+      <div class="half now now-contour">
+        <svg class="backdrop" viewBox="0 0 400 500" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+          <g fill="none" stroke="#b8322a" stroke-width="1.2">
+            <ellipse cx="250" cy="170" rx="30" ry="22" transform="rotate(-18 250 170)" opacity=".95"/>
+            <ellipse cx="252" cy="172" rx="60" ry="44" transform="rotate(-14 252 172)" opacity=".85"/>
+            <ellipse cx="255" cy="176" rx="92" ry="68" transform="rotate(-10 255 176)" opacity=".7"/>
+            <ellipse cx="258" cy="180" rx="126" ry="94" transform="rotate(-6 258 180)" opacity=".55"/>
+            <ellipse cx="262" cy="186" rx="162" ry="122" transform="rotate(-2 262 186)" opacity=".4"/>
+            <ellipse cx="266" cy="192" rx="200" ry="152" transform="rotate(2 266 192)" opacity=".28"/>
+          </g>
+          <g fill="none" stroke="#2f7a52" stroke-width="1.2" opacity=".6">
+            <ellipse cx="60" cy="40" rx="40" ry="28"/>
+            <ellipse cx="60" cy="40" rx="72" ry="52"/>
+          </g>
+        </svg>
+        <div class="tag">Now · today</div>
+        <h3>The heat that stayed</h3>
+        <p>The places marked "Hazardous" have hotter surfaces on average, in all nine cities here with these maps.</p>
+        <div><button class="pill solid">Explore 11 cities</button></div>
+      </div>
+    </div>
+    <p class="notes">The most restrained version: thin red rings tightening toward a hot spot and a few green ones for a cool park, on off-white. It echoes the map lines on the Then side.</p>
+  </section>
+
+  <section class="concept">
+    <div class="concept-label"><b>C. The exhibition entrance</b><span>An editorial title page with numbered "rooms," like a museum floor plan</span></div>
+    <div class="frame entrance">
+      <div class="left">
+        <small>Tree Equity Map</small>
+        <h2>Then.<br>Now.<br><em>What if.</em></h2>
+        <p class="intro">In the 1930s, federal surveyors graded neighborhoods by mortgage risk. Today, the places they marked "Hazardous" run hotter. What could more trees change?</p>
+        <ol class="rooms">
+          <li><span class="num">I</span><div><b>Baltimore</b><span>The surveyors' own words</span></div><span class="go">→</span></li>
+          <li><span class="num">II</span><div><b>Louisville</b><span>Where this project began</span></div><span class="go">→</span></li>
+          <li><span class="num">III</span><div><b>The explorer</b><span>11 cities, neighborhood by neighborhood</span></div><span class="go">→</span></li>
+        </ol>
+      </div>
+      <div class="right">
+        <img src="/archives/louisville-1938-map.jpg" alt="">
+        <svg viewBox="0 0 400 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#canopy-drawing"/></svg>
+        <span class="caption">Louisville, 1938 · canopy drawn over the old lines</span>
+      </div>
+    </div>
+    <p class="notes">Quieter and more like a printed catalog. A drawn tree canopy grows over the 1938 map on one side, with heat pooling on the other. Rooms I–III replace the two-box layout.</p>
+  </section>
+</main>
+</body>
+</html>
